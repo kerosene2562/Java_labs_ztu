@@ -8,9 +8,7 @@ import jakarta.persistence.Id;
 
 @Entity
 public class Actor {
-    @Id
-    @GeneratedValue
-    private Long id;
+    private @Id @GeneratedValue Long id;
     private String name;
     private Date birthDate;
 
