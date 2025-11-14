@@ -1,8 +1,8 @@
 package movie_api.demo.dto;
 
-import java.sql.Date;
+import java.time.LocalDate;
 
 public class PatchActor {
     public String name;
-    public Date birthDate;
+    public LocalDate birthDate;
 }

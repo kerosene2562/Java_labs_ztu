@@ -1,24 +1,30 @@
 package movie_api.demo.model;
 
-import java.sql.Date;
+import java.time.LocalDate;
+import java.util.List;
+
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
+import jakarta.persistence.ManyToMany;
 
 @Entity
 public class Actor {
     private @Id @GeneratedValue Long id;
     private String name;
-    private Date birthDate;
+    private LocalDate birthDate;
+    private @ManyToMany(mappedBy = "actors") @JsonIgnoreProperties("actors") List<Movie> movies;
 
     public Actor() {}
 
-    public Actor(Long id, String name, Date birthDate)
+    public Actor(Long id, String name, LocalDate birthDate, List<Movie> movies)
     {
         this.id = id;
         this.name = name;
         this.birthDate = birthDate;
+        this.movies = movies;
     }
 
     public void setId(Long id)
@@ -39,13 +45,23 @@ public class Actor {
         return this.name;
     }
 
-    public void setBirthDate(Date birthDate)
+    public void setBirthDate(LocalDate birthDate)
     {
         this.birthDate = birthDate;
     }
-    public Date getBirthDate()
+    public LocalDate getBirthDate()
     {
         return this.birthDate;
+    }
+
+    public List<Movie> getMovies() 
+    { 
+        return this.movies; 
+    }
+
+    public void setMovies(List<Movie> movies) 
+    { 
+        this.movies = movies; 
     }
 
     @Override

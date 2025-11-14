@@ -2,11 +2,14 @@ package movie_api.demo.service;
 
 import java.util.List;
 
+import org.springframework.stereotype.Service;
+
 import movie_api.demo.dto.PatchActor;
 import movie_api.demo.model.Actor;
 import movie_api.demo.model.Movie;
 import movie_api.demo.repository.ActorRepository;
 
+@Service
 public class ActorService {
     private ActorRepository actorRepository;
 
@@ -17,6 +20,8 @@ public class ActorService {
 
     public Actor getActorById(Long id)
     {
+        if(id == null)
+            return null;
         return actorRepository.findById(id).orElseThrow();
     }
 
@@ -32,12 +37,16 @@ public class ActorService {
 
     public List<Movie> getMoviesOfActor(Long id)
     {
+        if(id == null)
+            return null;
         Actor actor = actorRepository.findById(id).orElseThrow();
         return actor.getMovies();
     }
 
     public Actor add(Actor actor)
     {
+        if(actor == null)
+            return null;
         return actorRepository.save(actor);
     }
 
@@ -45,7 +54,11 @@ public class ActorService {
     {
         try
         {
+            if(id == null)
+                return null;
             Actor actor = actorRepository.findById(id).orElseThrow();
+            if(actor == null)
+                return null;
             if(patch.name != null)
             {
                 actor.setName(patch.name);;
@@ -65,6 +78,8 @@ public class ActorService {
 
     public void deleteById(Long id)
     {
+        if(id == null)
+            return;
         actorRepository.deleteById(id);
     }
 }
