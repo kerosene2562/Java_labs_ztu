@@ -1,6 +1,6 @@
 package movie_api.demo.model;
 
-import java.time.LocalTime;
+import java.time.Duration;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
@@ -14,10 +14,10 @@ import jakarta.persistence.ManyToMany;
 
 @Entity
 public class Movie {
-    private @Id @GeneratedValue int id;
+    private @Id @GeneratedValue Long id;
     private String name;
     private int releaseYear;
-    private LocalTime duration;
+    private Duration duration;
     @ManyToMany
     @JoinTable(name = "movie_actor",
         joinColumns = @JoinColumn(name = "movie_id"),
@@ -34,7 +34,7 @@ public class Movie {
 
     public Movie() {}
 
-    public Movie(int id, String name, int releaseYear, LocalTime duration, List<Actor> actors, List<Genre> genres) {
+    public Movie(Long id, String name, int releaseYear, Duration duration, List<Actor> actors, List<Genre> genres) {
         this.id = id;
         this.name = name;
         this.releaseYear = releaseYear;
@@ -43,21 +43,62 @@ public class Movie {
         this.genres = genres;
     }
 
-    public int getId() { return id; }
-    public void setId(int id) { this.id = id; }
+    public Long getId()
+    {
+        return this.id;
+    }
+    
+    public String getName()
+    {
+        return this.name;
+    }
+    public void setName(String name)
+    {
+        this.name = name;
+    }
 
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
+    public int getReleaseYear()
+    {
+        return this.releaseYear;
+    }
+    public void setReleaseYear(int year)
+    {
+        if(year > 1888)
+            this.releaseYear = year;
+    }
 
-    public int getReleaseYear() { return releaseYear; }
-    public void setReleaseYear(int releaseYear) { this.releaseYear = releaseYear; }
+    public Duration getDuration()
+    {
+        return this.duration;
+    }
+    public void setDuration(Duration duration)
+    {
+        if(duration != null && !duration.isNegative() && !duration.isZero())
+            this.duration = duration;
+    }
 
-    public LocalTime getDuration() { return duration; }
-    public void setDuration(LocalTime duration) { this.duration = duration; }
+    public List<Actor> getActors()
+    {
+        return this.actors;
+    }
+    public void addActors(List<Actor> actors)
+    {
+        for (Actor actor : actors) {
+            this.actors.add(actor);
+            actor.addMovie(this);
+        }
+    }
 
-    public List<Actor> getActors() { return actors; }
-    public void setActors(List<Actor> actors) { this.actors = actors; }
-
-    public List<Genre> getGenres() { return genres; }
-    public void setGenress(List<Genre> genres) { this.genres = genres; }
+    public List<Genre> getGenres()
+    {
+        return this.genres;
+    }
+    public void addGenre(Genre genre)
+    {
+        this.genres.add(genre);
+    }
+    public void removeGenre(Genre genre)
+    {
+        this.genres.remove(genre);
+    }
 }

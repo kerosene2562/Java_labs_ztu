@@ -22,6 +22,23 @@ public class MovieService
         return this.movieRepository.findAll();
     }
 
+    public Movie getMovieById(Long id)
+    {
+        if(id == null)
+            return null;
+        return this.movieRepository.findById(id).get();
+    }
+
+    public List<Movie> getMoviesByYear(Integer year)
+    {
+        if(year < 1888)
+            return null;
+        return movieRepository.findAll()
+                .stream()
+                .filter(movie -> movie.getReleaseYear() == year)
+                .toList();
+    }
+
     public Movie add(Movie movie)
     {
         if(movie == null)

@@ -58,7 +58,10 @@ public class Actor {
     { 
         return this.movies; 
     }
-
+    public void addMovie(Movie movie)
+    {
+        this.movies.add(movie);
+    }
     public void setMovies(List<Movie> movies) 
     { 
         this.movies = movies; 

@@ -3,6 +3,7 @@ package movie_api.demo.controller;
 import java.util.List;
 
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -27,6 +28,12 @@ public class MovieController
     {
         return movieService.getAll();
     }
+    @GetMapping("/{id}")
+    public Movie get(@PathVariable Long id)
+    {
+        return movieService.getMovieById(id);
+    }
+    @GetMapping("/filteredByYear")
 
     @PostMapping("/add")
     public Movie addMovie(@RequestBody Movie movie) {
