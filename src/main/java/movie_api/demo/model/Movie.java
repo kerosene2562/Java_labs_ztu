@@ -19,20 +19,28 @@ public class Movie {
     private int releaseYear;
     private LocalTime duration;
     @ManyToMany
-      @JoinTable(name = "movie_actor",
+    @JoinTable(name = "movie_actor",
         joinColumns = @JoinColumn(name = "movie_id"),
         inverseJoinColumns = @JoinColumn(name = "actor_id"))
     @JsonIgnoreProperties("movies")
     private List<Actor> actors;
 
+    @ManyToMany
+    @JoinTable(name = "movie_genre",
+        joinColumns = @JoinColumn(name = "movie_id"),
+        inverseJoinColumns = @JoinColumn(name = "genre_id"))
+    @JsonIgnoreProperties("movies")
+    private List<Genre> genres;
+
     public Movie() {}
 
-    public Movie(int id, String name, int releaseYear, LocalTime duration, List<Actor> actors) {
+    public Movie(int id, String name, int releaseYear, LocalTime duration, List<Actor> actors, List<Genre> genres) {
         this.id = id;
         this.name = name;
         this.releaseYear = releaseYear;
         this.duration = duration;
         this.actors = actors;
+        this.genres = genres;
     }
 
     public int getId() { return id; }
@@ -49,4 +57,7 @@ public class Movie {
 
     public List<Actor> getActors() { return actors; }
     public void setActors(List<Actor> actors) { this.actors = actors; }
+
+    public List<Genre> getGenres() { return genres; }
+    public void setGenress(List<Genre> genres) { this.genres = genres; }
 }

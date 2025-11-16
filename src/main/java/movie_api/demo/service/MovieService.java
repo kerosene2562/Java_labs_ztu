@@ -5,7 +5,6 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import movie_api.demo.model.Movie;
-import movie_api.demo.repository.ActorRepository;
 import movie_api.demo.repository.MovieRepository;
 
 @Service
@@ -13,7 +12,7 @@ public class MovieService
 {
     private MovieRepository movieRepository;
 
-    public MovieService(MovieRepository movieRepository, ActorRepository actorRepository)
+    public MovieService(MovieRepository movieRepository)
     {
         this.movieRepository = movieRepository;
     }
