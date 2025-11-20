@@ -4,17 +4,24 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import movie_api.demo.dto.CreateMovieDto;
 import movie_api.demo.model.Movie;
+import movie_api.demo.repository.ActorRepository;
+import movie_api.demo.repository.GenreRepository;
 import movie_api.demo.repository.MovieRepository;
 
 @Service
 public class MovieService 
 {
     private MovieRepository movieRepository;
+    private ActorRepository actorRepository;
+    private GenreRepository genreRepository;
 
-    public MovieService(MovieRepository movieRepository)
+    public MovieService(MovieRepository movieRepository, ActorRepository actorRepository, GenreRepository genreRepository)
     {
         this.movieRepository = movieRepository;
+        this.genreRepository = genreRepository;
+        this.actorRepository = actorRepository;
     }
 
     public List<Movie> getAll()
@@ -39,10 +46,17 @@ public class MovieService
                 .toList();
     }
 
-    public Movie add(Movie movie)
+    public Movie add(CreateMovieDto movieDto)
     {
-        if(movie == null)
-            return null;
+        Movie movie = new Movie();
+        
+        movie.setName(movieDto.getName());
+        movie.setReleaseYear(movieDto.getReleaseYear());
+        movie.setDuration(movieDto.getDuration());
+        if(movieDto.getActorsIds() != null)
+            movie.setActors(actorRepository.findAllById(movieDto.getActorsIds()));
+        movie.setGenres(genreRepository.findAllById(movieDto.getGenresIds()));
+        
         return movieRepository.save(movie);
     }
 }

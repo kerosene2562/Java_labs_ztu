@@ -1,6 +1,7 @@
 package movie_api.demo.model;
 
-import java.time.Duration;
+import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
@@ -17,24 +18,24 @@ public class Movie {
     private @Id @GeneratedValue Long id;
     private String name;
     private int releaseYear;
-    private Duration duration;
+    private LocalTime duration;
     @ManyToMany
     @JoinTable(name = "movie_actor",
         joinColumns = @JoinColumn(name = "movie_id"),
         inverseJoinColumns = @JoinColumn(name = "actor_id"))
     @JsonIgnoreProperties("movies")
-    private List<Actor> actors;
+    private List<Actor> actors = new ArrayList<Actor>();
 
     @ManyToMany
     @JoinTable(name = "movie_genre",
         joinColumns = @JoinColumn(name = "movie_id"),
         inverseJoinColumns = @JoinColumn(name = "genre_id"))
     @JsonIgnoreProperties("movies")
-    private List<Genre> genres;
+    private List<Genre> genres = new ArrayList<Genre>();
 
     public Movie() {}
 
-    public Movie(Long id, String name, int releaseYear, Duration duration, List<Actor> actors, List<Genre> genres) {
+    public Movie(Long id, String name, int releaseYear, LocalTime duration, List<Actor> actors, List<Genre> genres) {
         this.id = id;
         this.name = name;
         this.releaseYear = releaseYear;
@@ -67,13 +68,13 @@ public class Movie {
             this.releaseYear = year;
     }
 
-    public Duration getDuration()
+    public LocalTime getDuration()
     {
         return this.duration;
     }
-    public void setDuration(Duration duration)
+    public void setDuration(LocalTime duration)
     {
-        if(duration != null && !duration.isNegative() && !duration.isZero())
+        if(duration != null)
             this.duration = duration;
     }
 
@@ -81,7 +82,7 @@ public class Movie {
     {
         return this.actors;
     }
-    public void addActors(List<Actor> actors)
+    public void setActors(List<Actor> actors)
     {
         for (Actor actor : actors) {
             this.actors.add(actor);
@@ -93,9 +94,16 @@ public class Movie {
     {
         return this.genres;
     }
-    public void addGenre(Genre genre)
+    public void addGenres(Genre genre)
     {
         this.genres.add(genre);
+    }
+    public void setGenres(List<Genre> genres)
+    {
+        for (Genre genre : genres) {
+            this.genres.add(genre);
+            genre.addMovie(this);
+        }
     }
     public void removeGenre(Genre genre)
     {

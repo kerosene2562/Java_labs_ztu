@@ -54,7 +54,7 @@ public class GenreService {
         List<Movie> movies = movieRepository.findAllById(ids);
 
         for (Movie movie : movies) {
-            movie.addGenre(savedGenre);
+            movie.addGenres(savedGenre);
         }
         movieRepository.saveAll(movies);
         
