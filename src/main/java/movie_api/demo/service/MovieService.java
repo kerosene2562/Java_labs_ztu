@@ -46,6 +46,11 @@ public class MovieService
                 .toList();
     }
 
+    public List<Movie> getMoviesByGenreId(Long genreId)
+    {
+        return movieRepository.findByGenresId(genreId);
+    }
+
     public Movie add(CreateMovieDto movieDto)
     {
         Movie movie = new Movie();

@@ -41,6 +41,11 @@ public class MovieController
     {
         return movieService.getMoviesByYear(year);
     }
+    @GetMapping("/moviesByGenreId")
+    public List<Movie> findByGenreId(@RequestParam Long genreId)
+    {
+        return movieService.getMoviesByGenreId(genreId);
+    }
 
     @PostMapping("/add")
     public Movie addMovie(@RequestBody CreateMovieDto movie) {
