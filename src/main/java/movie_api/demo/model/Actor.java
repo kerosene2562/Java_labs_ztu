@@ -66,6 +66,10 @@ public class Actor {
     { 
         this.movies = movies; 
     }
+    public void removeMovie(Movie movie)
+    {
+        this.movies.remove(movie);
+    }
 
     @Override
     public String toString() {

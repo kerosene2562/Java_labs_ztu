@@ -51,13 +51,13 @@ public class Genre {
     public void addMovie(Movie movie)
     {
         this.movies.add(movie);
-        movie.addGenres(this);
+        movie.addGenre(this);
     }
     public void addMovies(List<Movie> movies)
     {
         for (Movie movie : movies) {
             this.movies.add(movie);
-            movie.addGenres(this);
+            movie.addGenre(this);
         }
     }
     public void removeMovie(Movie movie)
@@ -65,7 +65,7 @@ public class Genre {
         this.movies.remove(movie);
         movie.removeGenre(this);
     }
-    public void removieMovies(List<Movie> movies)
+    public void removeMovies(List<Movie> movies)
     {
         for (Movie movie : movies) {
             this.movies.remove(movie);

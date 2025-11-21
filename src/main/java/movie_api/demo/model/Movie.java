@@ -17,7 +17,7 @@ import jakarta.persistence.ManyToMany;
 public class Movie {
     private @Id @GeneratedValue Long id;
     private String name;
-    private int releaseYear;
+    private Integer releaseYear;
     private LocalTime duration;
     @ManyToMany
     @JoinTable(name = "movie_actor",
@@ -35,7 +35,7 @@ public class Movie {
 
     public Movie() {}
 
-    public Movie(Long id, String name, int releaseYear, LocalTime duration, List<Actor> actors, List<Genre> genres) {
+    public Movie(Long id, String name, Integer releaseYear, LocalTime duration, List<Actor> actors, List<Genre> genres) {
         this.id = id;
         this.name = name;
         this.releaseYear = releaseYear;
@@ -58,11 +58,11 @@ public class Movie {
         this.name = name;
     }
 
-    public int getReleaseYear()
+    public Integer getReleaseYear()
     {
         return this.releaseYear;
     }
-    public void setReleaseYear(int year)
+    public void setReleaseYear(Integer year)
     {
         if(year > 1888)
             this.releaseYear = year;
@@ -82,11 +82,18 @@ public class Movie {
     {
         return this.actors;
     }
-    public void setActors(List<Actor> actors)
+    public void addActors(List<Actor> actors)
     {
         for (Actor actor : actors) {
             this.actors.add(actor);
             actor.addMovie(this);
+        }
+    }
+    public void removeActors(List<Actor> actors)
+    {
+        for (Actor actor : actors) {
+            this.actors.remove(actor);
+            actor.removeMovie(this);
         }
     }
 
@@ -94,11 +101,11 @@ public class Movie {
     {
         return this.genres;
     }
-    public void addGenres(Genre genre)
+    public void addGenre(Genre genre)
     {
         this.genres.add(genre);
     }
-    public void setGenres(List<Genre> genres)
+    public void addGenres(List<Genre> genres)
     {
         for (Genre genre : genres) {
             this.genres.add(genre);
@@ -108,5 +115,12 @@ public class Movie {
     public void removeGenre(Genre genre)
     {
         this.genres.remove(genre);
+    }
+    public void removeGenres(List<Genre> genres)
+    {
+        for (Genre genre : genres) {
+            this.genres.remove(genre);
+            genre.removeMovie(this);
+        }
     }
 }

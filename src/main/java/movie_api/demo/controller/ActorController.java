@@ -61,12 +61,14 @@ public class ActorController {
     }
 
     @PatchMapping("/{id}")
+    @ResponseStatus(HttpStatus.OK)
     public Actor patchActor(@RequestBody PatchActor patch, @PathVariable Long id)
     {
         return actorService.patchActor(id, patch);
     }
 
     @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteActor(@PathVariable Long id)
     {
         actorService.deleteById(id);

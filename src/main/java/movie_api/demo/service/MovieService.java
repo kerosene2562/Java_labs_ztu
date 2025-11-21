@@ -4,7 +4,12 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import movie_api.demo.dto.ActorShortDto;
 import movie_api.demo.dto.CreateMovieDto;
+import movie_api.demo.dto.MovieShortDto;
+import movie_api.demo.dto.PatchMovie;
+import movie_api.demo.model.Actor;
+import movie_api.demo.model.Genre;
 import movie_api.demo.model.Movie;
 import movie_api.demo.repository.ActorRepository;
 import movie_api.demo.repository.GenreRepository;
@@ -51,6 +56,32 @@ public class MovieService
         return movieRepository.findByGenresId(genreId);
     }
 
+    public List<ActorShortDto> getAllActorsInMovie(Long movieId)
+    {
+        return movieRepository.findById(movieId)
+                .map(movie -> movie.getActors().stream()
+                    .map(actor -> new ActorShortDto(
+                            actor.getId(),
+                            actor.getName(),
+                            actor.getBirthDate()))
+                            .toList()
+                    )
+                    .orElseThrow();
+    }
+
+    public List<MovieShortDto> getActorMovies(Long actorId)
+    {
+        return movieRepository.findByActorsId(actorId)
+                .stream()
+                .map(movie -> new MovieShortDto(
+                    movie.getId(),
+                    movie.getName(),
+                    movie.getReleaseYear(),
+                    movie.getDuration()
+                ))
+                .toList();
+    }
+
     public Movie add(CreateMovieDto movieDto)
     {
         Movie movie = new Movie();
@@ -59,9 +90,48 @@ public class MovieService
         movie.setReleaseYear(movieDto.getReleaseYear());
         movie.setDuration(movieDto.getDuration());
         if(movieDto.getActorsIds() != null)
-            movie.setActors(actorRepository.findAllById(movieDto.getActorsIds()));
-        movie.setGenres(genreRepository.findAllById(movieDto.getGenresIds()));
+            movie.addActors(actorRepository.findAllById(movieDto.getActorsIds()));
+        movie.addGenres(genreRepository.findAllById(movieDto.getGenresIds()));
         
         return movieRepository.save(movie);
+    }
+
+    public Movie patch(Long id, PatchMovie patchMovie)
+    {
+        if(id == null)
+            throw new IllegalArgumentException("Id can`t be null");
+        Movie movie = movieRepository.findById(id).get();
+        if(patchMovie.getName() != null)
+            movie.setName(patchMovie.getName());
+        if(patchMovie.getReleaseYear() != null)
+            movie.setReleaseYear(patchMovie.getReleaseYear());
+        if(patchMovie.getDuration() != null)
+            movie.setDuration(patchMovie.getDuration());
+        if(patchMovie.getAddActors() != null)
+        {
+            List<Actor> addActors = actorRepository.findAllById(patchMovie.getAddActors());
+            movie.addActors(addActors);
+        }
+        if(patchMovie.getRemoveActors() != null)
+        {
+            List<Actor> removeActors = actorRepository.findAllById(patchMovie.getRemoveActors());
+            movie.removeActors(removeActors);
+        }
+        if(patchMovie.getAddGenres() != null)
+        {
+            List<Genre> addGenres = genreRepository.findAllById(patchMovie.getAddGenres());
+            movie.addGenres(addGenres);
+        }
+        if(patchMovie.getRemoveGenres() != null)
+        {
+            List<Genre> removeGenres = genreRepository.findAllById(patchMovie.getRemoveGenres());
+            movie.removeGenres(removeGenres);
+        }
+        return movie;
+    }
+
+    public Boolean delete(Long id)
+    {
+        return true;
     }
 }

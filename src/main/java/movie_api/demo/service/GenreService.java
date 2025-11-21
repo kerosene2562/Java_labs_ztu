@@ -54,14 +54,14 @@ public class GenreService {
         List<Movie> movies = movieRepository.findAllById(ids);
 
         for (Movie movie : movies) {
-            movie.addGenres(savedGenre);
+            movie.addGenre(savedGenre);
         }
         movieRepository.saveAll(movies);
         
         return savedGenre;
     }
 
-    public boolean deleteGenre(Long id)
+    public boolean deleteGenre(Long id, Boolean force)
     {
         if(id == null)
             return false;
@@ -70,6 +70,14 @@ public class GenreService {
             Genre deleteGenre = genreRepository.findById(id).get();
             if(deleteGenre == null)
                 return false;
+            if(force)
+            {
+                List<Movie> movies = movieRepository.findByGenresId(id);
+                for (Movie movie : movies) 
+                {
+                    movie.removeGenre(deleteGenre);
+                }
+            }
             genreRepository.delete(deleteGenre);
             return true;
         }
@@ -106,7 +114,7 @@ public class GenreService {
         
         if(removeMovies != null)
         {
-            genre.removieMovies(removeMovies);
+            genre.removeMovies(removeMovies);
             movieRepository.saveAll(removeMovies);
         }
             

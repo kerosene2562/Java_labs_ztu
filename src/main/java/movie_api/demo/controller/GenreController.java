@@ -2,6 +2,7 @@ package movie_api.demo.controller;
 
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -9,6 +10,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import movie_api.demo.dto.PatchGenre;
@@ -43,20 +46,23 @@ public class GenreController {
     }
 
     @PostMapping("/add")
+    @ResponseStatus(HttpStatus.CREATED)
     public Genre add(@RequestBody Genre genre)
     {
         return genreService.addGenre(genre);
     }
 
     @PatchMapping("/{id}")
+    @ResponseStatus(HttpStatus.OK)
     public Genre patch(@PathVariable Long id, @RequestBody PatchGenre patchGenre)
     {
         return genreService.patchGenre(id, patchGenre);
     }
 
     @DeleteMapping("/{id}/delete")
-    public boolean delete(@PathVariable Long id)
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public boolean delete(@PathVariable Long id, @RequestParam(defaultValue = "false") Boolean force)
     {
-        return genreService.deleteGenre(id);
+        return genreService.deleteGenre(id, force);
     }
 }
