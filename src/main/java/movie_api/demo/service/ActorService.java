@@ -1,10 +1,12 @@
 package movie_api.demo.service;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
 
 import movie_api.demo.dto.PatchActor;
+import movie_api.demo.exception.ActorBirthDateIsIncorrect;
 import movie_api.demo.model.Actor;
 import movie_api.demo.model.Movie;
 import movie_api.demo.repository.ActorRepository;
@@ -47,6 +49,8 @@ public class ActorService {
     {
         if(actor == null)
             return null;
+        if(actor.getBirthDate().isAfter(LocalDate.now()))
+            throw new ActorBirthDateIsIncorrect("Birth date cannot be in the future!");
         return actorRepository.save(actor);
     }
 
