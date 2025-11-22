@@ -33,12 +33,12 @@ public class MovieController
         this.movieService = movieService;
     }
 
-    @GetMapping("/all")
+    @GetMapping("/movie")
     public List<Movie> all()
     {
         return movieService.getAll();
     }
-    @GetMapping("/{id}")
+    @GetMapping("/movie/{id}")
     public Movie get(@PathVariable Long id)
     {
         return movieService.getMovieById(id);
@@ -48,12 +48,12 @@ public class MovieController
     {
         return movieService.getMoviesByYear(year);
     }
-    @GetMapping("/moviesByGenreId")
+    @GetMapping("/movie/moviesByGenreId")
     public List<Movie> findByGenreId(@RequestParam Long genreId)
     {
         return movieService.getMoviesByGenreId(genreId);
     }
-    @GetMapping("/actorsInMovie")
+    @GetMapping("/movie/actorsInMovie")
     public List<ActorShortDto> findActorsByMovieId(@RequestParam Long movieId)
     {
         return movieService.getAllActorsInMovie(movieId);
@@ -64,7 +64,7 @@ public class MovieController
         return movieService.getActorMovies(actorId);
     }
 
-    @PostMapping("/add")
+    @PostMapping("/movie")
     @ResponseStatus(HttpStatus.CREATED)
     public Movie addMovie(@RequestBody CreateMovieDto movie) {
         return movieService.add(movie);
@@ -79,8 +79,8 @@ public class MovieController
 
     @DeleteMapping("movie/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public Boolean deleteMovie(@PathVariable Long id)
+    public Boolean deleteMovie(@PathVariable Long id, @RequestParam(defaultValue = "false") Boolean force)
     {
-        return movieService.delete(id);
+        return movieService.delete(id, force);
     }
 }

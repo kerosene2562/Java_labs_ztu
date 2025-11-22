@@ -20,7 +20,7 @@ import movie_api.demo.model.Movie;
 import movie_api.demo.service.GenreService;
 
 @RestController
-@RequestMapping("/genre")
+@RequestMapping("/api")
 public class GenreController {
     private GenreService genreService;
 
@@ -29,12 +29,12 @@ public class GenreController {
         this.genreService = genreService;
     }
 
-    @GetMapping("/all")
+    @GetMapping("/genre")
     public List<Genre> all()
     {
         return genreService.getAll();
     }
-    @GetMapping("/{id}")
+    @GetMapping("/genre/{id}")
     public Genre get(@PathVariable Long id)
     {
         return genreService.getGenreById(id);
@@ -45,21 +45,21 @@ public class GenreController {
         return genreService.getMoviesOfGenre(id);
     }
 
-    @PostMapping("/add")
+    @PostMapping("/genre")
     @ResponseStatus(HttpStatus.CREATED)
     public Genre add(@RequestBody Genre genre)
     {
         return genreService.addGenre(genre);
     }
 
-    @PatchMapping("/{id}")
+    @PatchMapping("/genre/{id}")
     @ResponseStatus(HttpStatus.OK)
     public Genre patch(@PathVariable Long id, @RequestBody PatchGenre patchGenre)
     {
         return genreService.patchGenre(id, patchGenre);
     }
 
-    @DeleteMapping("/{id}/delete")
+    @DeleteMapping("/genre/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public boolean delete(@PathVariable Long id, @RequestParam(defaultValue = "false") Boolean force)
     {

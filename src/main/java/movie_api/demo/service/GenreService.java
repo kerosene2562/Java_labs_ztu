@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import movie_api.demo.dto.PatchGenre;
+import movie_api.demo.exception.ResourceIsRelated;
 import movie_api.demo.model.Genre;
 import movie_api.demo.model.Movie;
 import movie_api.demo.repository.GenreRepository;
@@ -76,8 +77,11 @@ public class GenreService {
                 for (Movie movie : movies) 
                 {
                     movie.removeGenre(deleteGenre);
+                    deleteGenre.removeMovie(movie);
                 }
             }
+            if(!deleteGenre.getMovies().isEmpty())
+                throw new ResourceIsRelated("this resource is related with enother resourse. to delete use -force");
             genreRepository.delete(deleteGenre);
             return true;
         }
@@ -86,6 +90,7 @@ public class GenreService {
             System.err.println(e);
             return false;
         }
+        
     }
 
     public Genre patchGenre(Long id,PatchGenre patchGenre)

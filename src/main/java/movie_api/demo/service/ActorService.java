@@ -7,17 +7,21 @@ import org.springframework.stereotype.Service;
 
 import movie_api.demo.dto.PatchActor;
 import movie_api.demo.exception.ActorBirthDateIsIncorrect;
+import movie_api.demo.exception.ResourceIsRelated;
 import movie_api.demo.model.Actor;
 import movie_api.demo.model.Movie;
 import movie_api.demo.repository.ActorRepository;
+import movie_api.demo.repository.MovieRepository;
 
 @Service
 public class ActorService {
     private ActorRepository actorRepository;
+    private MovieRepository movieRepository;
 
-    public ActorService(ActorRepository actorRepository)
+    public ActorService(ActorRepository actorRepository, MovieRepository movieRepository)
     {
         this.actorRepository = actorRepository;
+        this.movieRepository = movieRepository;
     }
 
     public Actor getActorById(Long id)
@@ -80,10 +84,32 @@ public class ActorService {
         }
     }
 
-    public void deleteById(Long id)
+    public Boolean deleteById(Long id, Boolean force)
     {
         if(id == null)
-            return;
-        actorRepository.deleteById(id);
+            return false;
+        try
+        {
+            Actor actor = actorRepository.findById(id).get();
+            if(actor == null)
+                return false;
+            if(force)
+            {
+                List<Movie> movies = movieRepository.findByActorsId(id);
+                for (Movie movie : movies) {
+                    movie.removeActor(actor);
+                    actor.removeMovie(movie);
+                }
+            }
+            if(!actor.getMovies().isEmpty())
+                throw new ResourceIsRelated("this resource is related with enother resourse. to delete use -force");
+            actorRepository.delete(actor);
+            return true;
+        }
+        catch(Exception e)
+        {
+            System.err.println(e);
+            return false;
+        }
     }
 }

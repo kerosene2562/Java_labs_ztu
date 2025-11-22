@@ -9,11 +9,13 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToMany;
+import jakarta.validation.constraints.Past;
 
 @Entity
 public class Actor {
     private @Id @GeneratedValue Long id;
     private String name;
+    @Past(message = "birth date cant be in future")
     private LocalDate birthDate;
     private @ManyToMany(mappedBy = "actors") @JsonIgnoreProperties("actors") List<Movie> movies;
 

@@ -12,11 +12,13 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
+import jakarta.validation.constraints.Min;
 
 @Entity
 public class Movie {
     private @Id @GeneratedValue Long id;
     private String name;
+    @Min(value = 1888, message = "release year cant be before 1888")
     private Integer releaseYear;
     private LocalTime duration;
     @ManyToMany
@@ -88,6 +90,10 @@ public class Movie {
             this.actors.add(actor);
             actor.addMovie(this);
         }
+    }
+    public void removeActor(Actor actor)
+    {
+        this.actors.remove(actor);
     }
     public void removeActors(List<Actor> actors)
     {

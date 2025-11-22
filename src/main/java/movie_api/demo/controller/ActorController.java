@@ -20,7 +20,7 @@ import movie_api.demo.model.Movie;
 import movie_api.demo.service.ActorService;
 
 @RestController
-@RequestMapping("/actors")
+@RequestMapping("/api")
 public class ActorController {
     private ActorService actorService;
 
@@ -35,42 +35,42 @@ public class ActorController {
         return actorService.getActorById(id);
     }
 
-    @GetMapping("/all")
+    @GetMapping("/actor")
     public List<Actor> getAllActors()
     {
         return actorService.getAll();
     }
 
-    @GetMapping("/search")
+    @GetMapping("/actor/search")
     public List<Actor> getActorsByName(@RequestParam String name)
     {
         return actorService.findByName(name);
     }
 
-    @GetMapping("/{id}/movies")
+    @GetMapping("/actor/{id}/movies")
     public List<Movie> getActorMovies(@PathVariable Long id)
     {   
         return actorService.getMoviesOfActor(id);
     }
 
-    @PostMapping("/add")
+    @PostMapping("/actor")
     @ResponseStatus(HttpStatus.CREATED)
     public Actor addActor(@RequestBody Actor actor)
     {
         return actorService.add(actor);
     }
 
-    @PatchMapping("/{id}")
+    @PatchMapping("/actor/{id}")
     @ResponseStatus(HttpStatus.OK)
     public Actor patchActor(@RequestBody PatchActor patch, @PathVariable Long id)
     {
         return actorService.patchActor(id, patch);
     }
 
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/actor/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteActor(@PathVariable Long id)
+    public void deleteActor(@PathVariable Long id, @RequestParam(defaultValue = "false") Boolean force)
     {
-        actorService.deleteById(id);
+        actorService.deleteById(id, force);
     }
 }

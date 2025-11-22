@@ -30,4 +30,18 @@ public class GlobalExceptionHandler {
     {
         return new ApiError(e.getMessage(), HttpStatus.BAD_REQUEST.value());
     }
+
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ApiError handleResourceNotFound(ResourceNotFoundException e)
+    {
+        return new ApiError(e.getMessage(), HttpStatus.NOT_FOUND.value());
+    }
+    
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    @ExceptionHandler(ResourceIsRelated.class)
+    public ApiError handleResourceIsRelated(ResourceIsRelated e)
+    {
+        return new ApiError(e.getMessage(), HttpStatus.BAD_GATEWAY.value());
+    }
 }

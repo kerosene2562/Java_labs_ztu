@@ -4,10 +4,12 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import io.micrometer.common.lang.NonNull;
 import movie_api.demo.dto.ActorShortDto;
 import movie_api.demo.dto.CreateMovieDto;
 import movie_api.demo.dto.MovieShortDto;
 import movie_api.demo.dto.PatchMovie;
+import movie_api.demo.exception.ResourceIsRelated;
 import movie_api.demo.model.Actor;
 import movie_api.demo.model.Genre;
 import movie_api.demo.model.Movie;
@@ -56,7 +58,7 @@ public class MovieService
         return movieRepository.findByGenresId(genreId);
     }
 
-    public List<ActorShortDto> getAllActorsInMovie(Long movieId)
+    public List<ActorShortDto> getAllActorsInMovie(@NonNull Long movieId)
     {
         return movieRepository.findById(movieId)
                 .map(movie -> movie.getActors().stream()
@@ -130,8 +132,31 @@ public class MovieService
         return movie;
     }
 
-    public Boolean delete(Long id)
+    public Boolean delete(Long id, Boolean force)
     {
+        if(id == null)
+            return false;
+
+        Movie movie = movieRepository.findById(id).get();
+        if(movie == null)
+            return false;
+        if(force)
+        {
+            List<Genre> genres = genreRepository.findByMoviesId(id);
+            for (Genre genre : genres) {
+                genre.removeMovie(movie);
+                movie.removeGenre(genre);
+            }
+
+            List<Actor> actors = actorRepository.findByMoviesId(id);
+            for (Actor actor : actors) {
+                actor.removeMovie(movie);
+                movie.removeActor(actor);
+            }
+        }
+        if(!movie.getActors().isEmpty() || !movie.getGenres().isEmpty())
+            throw new ResourceIsRelated("this resource is related with enother resourse. to delete use -force");
+        movieRepository.delete(movie);
         return true;
     }
 }
