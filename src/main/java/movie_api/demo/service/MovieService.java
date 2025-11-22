@@ -84,6 +84,11 @@ public class MovieService
                 .toList();
     }
 
+    public List<Movie> getMoviesByName(String name)
+    {
+        return movieRepository.findByNameContains(name);
+    }
+
     public Movie add(CreateMovieDto movieDto)
     {
         Movie movie = new Movie();

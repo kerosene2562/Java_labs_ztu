@@ -9,4 +9,5 @@ import movie_api.demo.model.Movie;
 public interface MovieRepository extends JpaRepository<Movie, Long> {
     List<Movie> findByGenresId(Long genreId);
     List<Movie> findByActorsId(Long actorId);
+    List<Movie> findByNameContains(String name);
 }

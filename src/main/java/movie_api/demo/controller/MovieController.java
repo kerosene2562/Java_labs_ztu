@@ -58,11 +58,17 @@ public class MovieController
     {
         return movieService.getAllActorsInMovie(movieId);
     }
-    @GetMapping("/movies")
+    @GetMapping("/movie/actorMovies")
     public List<MovieShortDto> getActorMovies(@RequestParam Long actorId)
     {
         return movieService.getActorMovies(actorId);
     }
+    @GetMapping("/movie/findByName")
+    public List<Movie> getMoviesByName(@RequestParam String name)
+    {
+        return movieService.getMoviesByName(name);
+    }
+    
 
     @PostMapping("/movie")
     @ResponseStatus(HttpStatus.CREATED)
