@@ -85,8 +85,8 @@ public class MovieController
 
     @DeleteMapping("movie/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public Boolean deleteMovie(@PathVariable Long id, @RequestParam(defaultValue = "false") Boolean force)
+    public void deleteMovie(@PathVariable Long id, @RequestParam(defaultValue = "false") Boolean force)
     {
-        return movieService.delete(id, force);
+        movieService.delete(id, force);
     }
 }

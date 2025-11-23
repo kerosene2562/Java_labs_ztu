@@ -14,7 +14,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import jakarta.validation.Valid;
 import movie_api.demo.dto.PatchActor;
+import movie_api.demo.exception.ResourceNotFoundException;
 import movie_api.demo.model.Actor;
 import movie_api.demo.model.Movie;
 import movie_api.demo.service.ActorService;
@@ -29,10 +31,10 @@ public class ActorController {
         this.actorService = actorService;
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("/actor/{id}")
     public Actor getActor(@PathVariable Long id)
     {
-        return actorService.getActorById(id);
+        return actorService.getActorById(id).orElseThrow(() -> new ResourceNotFoundException("Не знайдено актора за заданим айді"));
     }
 
     @GetMapping("/actor")
@@ -55,7 +57,7 @@ public class ActorController {
 
     @PostMapping("/actor")
     @ResponseStatus(HttpStatus.CREATED)
-    public Actor addActor(@RequestBody Actor actor)
+    public Actor addActor(@Valid @RequestBody Actor actor)
     {
         return actorService.add(actor);
     }

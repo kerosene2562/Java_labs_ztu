@@ -4,12 +4,12 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
-import io.micrometer.common.lang.NonNull;
 import movie_api.demo.dto.ActorShortDto;
 import movie_api.demo.dto.CreateMovieDto;
 import movie_api.demo.dto.MovieShortDto;
 import movie_api.demo.dto.PatchMovie;
 import movie_api.demo.exception.ResourceIsRelated;
+import movie_api.demo.exception.ResourceNotFoundException;
 import movie_api.demo.model.Actor;
 import movie_api.demo.model.Genre;
 import movie_api.demo.model.Movie;
@@ -39,14 +39,14 @@ public class MovieService
     public Movie getMovieById(Long id)
     {
         if(id == null)
-            return null;
-        return this.movieRepository.findById(id).get();
+            throw new ResourceNotFoundException("айді не вказано");
+        return this.movieRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("фільм не знайдено"));
     }
 
     public List<Movie> getMoviesByYear(Integer year)
     {
         if(year < 1888)
-            return null;
+            throw new ResourceNotFoundException("вказаний рік виходить за межі першого створеного фільму"); // TODO: створити помилку для року
         return movieRepository.findAll()
                 .stream()
                 .filter(movie -> movie.getReleaseYear() == year)
@@ -58,8 +58,10 @@ public class MovieService
         return movieRepository.findByGenresId(genreId);
     }
 
-    public List<ActorShortDto> getAllActorsInMovie(@NonNull Long movieId)
+    public List<ActorShortDto> getAllActorsInMovie(Long movieId)
     {
+        if (movieId == null)
+            throw new IllegalArgumentException("Movie id cannot be null");
         return movieRepository.findById(movieId)
                 .map(movie -> movie.getActors().stream()
                     .map(actor -> new ActorShortDto(
@@ -73,6 +75,8 @@ public class MovieService
 
     public List<MovieShortDto> getActorMovies(Long actorId)
     {
+        if (actorId == null)
+            throw new IllegalArgumentException("Actor id cannot be null");
         return movieRepository.findByActorsId(actorId)
                 .stream()
                 .map(movie -> new MovieShortDto(
@@ -92,14 +96,12 @@ public class MovieService
     public Movie add(CreateMovieDto movieDto)
     {
         Movie movie = new Movie();
-        
         movie.setName(movieDto.getName());
         movie.setReleaseYear(movieDto.getReleaseYear());
         movie.setDuration(movieDto.getDuration());
         if(movieDto.getActorsIds() != null)
             movie.addActors(actorRepository.findAllById(movieDto.getActorsIds()));
         movie.addGenres(genreRepository.findAllById(movieDto.getGenresIds()));
-        
         return movieRepository.save(movie);
     }
 
@@ -137,14 +139,14 @@ public class MovieService
         return movie;
     }
 
-    public Boolean delete(Long id, Boolean force)
+    public void delete(Long id, Boolean force)
     {
         if(id == null)
-            return false;
+            throw new IllegalArgumentException("Movie id cannot be null");
 
         Movie movie = movieRepository.findById(id).get();
         if(movie == null)
-            return false;
+            throw new ResourceNotFoundException("Фільм не знайдено");
         if(force)
         {
             List<Genre> genres = genreRepository.findByMoviesId(id);
@@ -162,6 +164,5 @@ public class MovieService
         if(!movie.getActors().isEmpty() || !movie.getGenres().isEmpty())
             throw new ResourceIsRelated("this resource is related with enother resourse. to delete use -force");
         movieRepository.delete(movie);
-        return true;
     }
 }

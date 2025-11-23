@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import movie_api.demo.dto.PatchGenre;
+import movie_api.demo.exception.ResourceNotFoundException;
 import movie_api.demo.model.Genre;
 import movie_api.demo.model.Movie;
 import movie_api.demo.service.GenreService;
@@ -37,7 +38,7 @@ public class GenreController {
     @GetMapping("/genre/{id}")
     public Genre get(@PathVariable Long id)
     {
-        return genreService.getGenreById(id);
+        return genreService.getGenreById(id).orElseThrow(() -> new ResourceNotFoundException("Жанр не знайдено"));
     }
     @GetMapping("/{id}/movies")
     public List<Movie> getMovies(@PathVariable Long id)
@@ -61,8 +62,8 @@ public class GenreController {
 
     @DeleteMapping("/genre/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public boolean delete(@PathVariable Long id, @RequestParam(defaultValue = "false") Boolean force)
+    public void delete(@PathVariable Long id, @RequestParam(defaultValue = "false") Boolean force)
     {
-        return genreService.deleteGenre(id, force);
+        genreService.deleteGenre(id, force);
     }
 }
