@@ -16,25 +16,6 @@ The API allows CRUD operations for actors, genres, and movies, as well as associ
 * **Services** – business logic for managing actors, genres, and movies.
 * **DTOs** – data transfer objects for creating and updating resources.
 
-## Requirements
-
-1. Implement **CRUD** operations for actors, genres, and movies.
-2. Support **pagination** for lists (page >= 0, size <= 100).
-3. Validate input data:
-
-   * Actor birth date cannot be in the future.
-   * Movie release year >= 1888.
-4. Ensure correct **Many-to-Many associations**:
-
-   * Add/remove movies for a genre.
-   * Add/remove actors for a movie.
-   * Handle dependencies when deleting resources (`force`).
-5. Avoid **duplicates** and **NullPointerExceptions**:
-
-   * Initialize lists (`movies`, `actors`, `genres`) in entities.
-   * `addMovie`, `addActor`, `addGenre` methods should check for existing items before adding.
-
-
 ## Technologies
 
 * Java 17
