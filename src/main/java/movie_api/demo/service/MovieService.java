@@ -2,12 +2,17 @@ package movie_api.demo.service;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
 import movie_api.demo.dto.ActorShortDto;
 import movie_api.demo.dto.CreateMovieDto;
 import movie_api.demo.dto.MovieShortDto;
 import movie_api.demo.dto.PatchMovie;
+import movie_api.demo.exception.InvalidMovieYear;
+import movie_api.demo.exception.InvalidPaginationInput;
 import movie_api.demo.exception.ResourceIsRelated;
 import movie_api.demo.exception.ResourceNotFoundException;
 import movie_api.demo.model.Actor;
@@ -31,9 +36,12 @@ public class MovieService
         this.actorRepository = actorRepository;
     }
 
-    public List<Movie> getAll()
+    public Page<Movie> getAll(int page, int size)
     {
-        return this.movieRepository.findAll();
+        if(page < 0 || size > 100 || size < 1)
+            throw new InvalidPaginationInput("параметри пагінації виходять за дозволені межі (додатня сторінка та не більше 100 ентіті)");
+        Pageable pageable = PageRequest.of(page, size);
+        return this.movieRepository.findAll(pageable);
     }
 
     public Movie getMovieById(Long id)
@@ -43,54 +51,62 @@ public class MovieService
         return this.movieRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("фільм не знайдено"));
     }
 
-    public List<Movie> getMoviesByYear(Integer year)
+    public Page<Movie> getMoviesByYear(Integer year, int page, int size)
     {
         if(year < 1888)
-            throw new ResourceNotFoundException("вказаний рік виходить за межі першого створеного фільму"); // TODO: створити помилку для року
-        return movieRepository.findAll()
-                .stream()
-                .filter(movie -> movie.getReleaseYear() == year)
-                .toList();
+            throw new InvalidMovieYear("вказаний рік виходить за межі першого створеного фільму");
+        if(page < 0 || size > 100 || size < 1)
+            throw new InvalidPaginationInput("параметри пагінації виходять за дозволені межі (додатня сторінка та не більше 100 ентіті)");
+        Pageable pageable = PageRequest.of(page, size);
+        return movieRepository.findByReleaseYear(year, pageable);
     }
 
-    public List<Movie> getMoviesByGenreId(Long genreId)
+    public Page<Movie> getMoviesByGenreId(Long genreId, int page, int size)
     {
-        return movieRepository.findByGenresId(genreId);
+        if(page < 0 || size > 100 || size < 1)
+            throw new InvalidPaginationInput("параметри пагінації виходять за дозволені межі (додатня сторінка та не більше 100 ентіті)");
+        Pageable pageable = PageRequest.of(page, size);
+        return movieRepository.findByGenresId(genreId, pageable);
     }
 
-    public List<ActorShortDto> getAllActorsInMovie(Long movieId)
+    public Page<ActorShortDto> getAllActorsInMovie(Long movieId, int page, int size)
     {
         if (movieId == null)
             throw new IllegalArgumentException("Movie id cannot be null");
-        return movieRepository.findById(movieId)
-                .map(movie -> movie.getActors().stream()
-                    .map(actor -> new ActorShortDto(
+        if(page < 0 || size > 100 || size < 1)
+            throw new InvalidPaginationInput("параметри пагінації виходять за дозволені межі (додатня сторінка та не більше 100 ентіті)");
+        Pageable pageable = PageRequest.of(page, size);
+        Page<Actor> actors = actorRepository.findByMoviesId(movieId, pageable);
+        return actors.map(actor -> new ActorShortDto(
                             actor.getId(),
                             actor.getName(),
-                            actor.getBirthDate()))
-                            .toList()
-                    )
-                    .orElseThrow();
+                            actor.getBirthDate()
+        ));
     }
 
-    public List<MovieShortDto> getActorMovies(Long actorId)
+    public Page<MovieShortDto> getActorMovies(Long actorId, int page, int size)
     {
         if (actorId == null)
             throw new IllegalArgumentException("Actor id cannot be null");
-        return movieRepository.findByActorsId(actorId)
-                .stream()
+        if(page < 0 || size > 100 || size < 1)
+            throw new InvalidPaginationInput("параметри пагінації виходять за дозволені межі (додатня сторінка та не більше 100 ентіті)");
+        Pageable pageable = PageRequest.of(page, size);
+
+        return movieRepository.findByActorsId(actorId, pageable)
                 .map(movie -> new MovieShortDto(
                     movie.getId(),
                     movie.getName(),
                     movie.getReleaseYear(),
                     movie.getDuration()
-                ))
-                .toList();
+                ));
     }
 
-    public List<Movie> getMoviesByName(String name)
+    public Page<Movie> getMoviesByName(String name, int page, int size)
     {
-        return movieRepository.findByNameContains(name);
+        if(page < 0 || size > 100 || size < 1)
+            throw new InvalidPaginationInput("параметри пагінації виходять за дозволені межі (додатня сторінка та не більше 100 ентіті)");
+        Pageable pageable = PageRequest.of(page, size);
+        return movieRepository.findByNameContainsIgnoreCase(name, pageable);
     }
 
     public Movie add(CreateMovieDto movieDto)

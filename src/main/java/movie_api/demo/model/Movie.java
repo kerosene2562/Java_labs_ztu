@@ -84,11 +84,26 @@ public class Movie {
     {
         return this.actors;
     }
+    public void addActor(Actor actor)
+    {
+        if(actor == null)
+            return;
+        if(!this.actors.contains(actor))
+        {
+            this.actors.add(actor);
+            actor.addMovie(this);
+        }
+    }
     public void addActors(List<Actor> actors)
     {
         for (Actor actor : actors) {
-            this.actors.add(actor);
+            if(actor == null)
+                continue;
+            if(!this.actors.contains(actor))
+            {
+                this.actors.add(actor);
             actor.addMovie(this);
+            }
         }
     }
     public void removeActor(Actor actor)
@@ -109,13 +124,24 @@ public class Movie {
     }
     public void addGenre(Genre genre)
     {
-        this.genres.add(genre);
+        if(genre == null)
+            return;
+        if(!this.genres.contains(genre))
+        {
+            this.genres.add(genre);
+            genre.addMovie(this);
+        }
     }
     public void addGenres(List<Genre> genres)
     {
         for (Genre genre : genres) {
-            this.genres.add(genre);
-            genre.addMovie(this);
+            if(genre == null)
+                continue;
+            if(!this.genres.contains(genre))
+            {
+                this.genres.add(genre);
+                genre.addMovie(this);
+            }
         }
     }
     public void removeGenre(Genre genre)

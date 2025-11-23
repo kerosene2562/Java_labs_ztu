@@ -62,7 +62,13 @@ public class Actor {
     }
     public void addMovie(Movie movie)
     {
-        this.movies.add(movie);
+        if(movie == null)
+            return;
+        if(!this.movies.contains(movie))
+        {
+            this.movies.add(movie);
+            movie.addActor(this);
+        }
     }
     public void setMovies(List<Movie> movies) 
     { 

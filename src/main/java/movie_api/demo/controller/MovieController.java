@@ -1,7 +1,6 @@
 package movie_api.demo.controller;
 
-import java.util.List;
-
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -15,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import jakarta.validation.Valid;
 import movie_api.demo.dto.ActorShortDto;
 import movie_api.demo.dto.CreateMovieDto;
 import movie_api.demo.dto.MovieShortDto;
@@ -34,45 +34,44 @@ public class MovieController
     }
 
     @GetMapping("/movie")
-    public List<Movie> all()
+    public Page<Movie> all(@RequestParam(defaultValue = "0") int page,@RequestParam(defaultValue = "10") int size)
     {
-        return movieService.getAll();
+        return movieService.getAll(page, size);
     }
     @GetMapping("/movie/{id}")
     public Movie get(@PathVariable Long id)
     {
         return movieService.getMovieById(id);
     }
-    @GetMapping("/filteredByYear")
-    public List<Movie> findByYear(@Validated @RequestParam Integer year)
+    @GetMapping("/movie/filteredByYear")
+    public Page<Movie> findByYear(@Validated @RequestParam Integer year, @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size)
     {
-        return movieService.getMoviesByYear(year);
+        return movieService.getMoviesByYear(year, page, size);
     }
     @GetMapping("/movie/moviesByGenreId")
-    public List<Movie> findByGenreId(@RequestParam Long genreId)
+    public Page<Movie> findByGenreId(@RequestParam Long genreId, @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size)
     {
-        return movieService.getMoviesByGenreId(genreId);
+        return movieService.getMoviesByGenreId(genreId, page, size);
     }
     @GetMapping("/movie/actorsInMovie")
-    public List<ActorShortDto> findActorsByMovieId(@RequestParam Long movieId)
+    public Page<ActorShortDto> findActorsByMovieId(@RequestParam Long movieId, @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size)
     {
-        return movieService.getAllActorsInMovie(movieId);
+        return movieService.getAllActorsInMovie(movieId, page, size);
     }
     @GetMapping("/movie/actorMovies")
-    public List<MovieShortDto> getActorMovies(@RequestParam Long actorId)
+    public Page<MovieShortDto> getActorMovies(@RequestParam Long actorId, @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size)
     {
-        return movieService.getActorMovies(actorId);
+        return movieService.getActorMovies(actorId, page, size);
     }
     @GetMapping("/movie/findByName")
-    public List<Movie> getMoviesByName(@RequestParam String name)
+    public Page<Movie> getMoviesByName(@RequestParam String name, @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size)
     {
-        return movieService.getMoviesByName(name);
+        return movieService.getMoviesByName(name, page, size);
     }
     
-
     @PostMapping("/movie")
     @ResponseStatus(HttpStatus.CREATED)
-    public Movie addMovie(@RequestBody CreateMovieDto movie) {
+    public Movie addMovie(@Valid @RequestBody CreateMovieDto movie) {
         return movieService.add(movie);
     }
 

@@ -1,20 +1,22 @@
 package movie_api.demo.dto;
 
 import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.List;
 
-import io.micrometer.common.lang.NonNull;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 public class CreateMovieDto {
-    @NonNull
+    @NotBlank(message = "Назва фільму не вказана")
     private String name;
-    @NonNull
+    @NotNull(message = "Рік виходу null")
     private int releaseYear;
-    @NonNull
+    @NotNull(message = "Тривалість фільму null")
     private LocalTime duration;
-    private List<Long> actorsIds;
-    @NonNull
-    private List<Long> genresIds;
+    private List<Long> actorsIds = new ArrayList<>();
+    @NotNull(message = "Фільм не може не мати жарнів")
+    private List<Long> genresIds = new ArrayList<>();
 
     public String getName()
     {

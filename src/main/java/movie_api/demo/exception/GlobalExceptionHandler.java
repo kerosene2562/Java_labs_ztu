@@ -42,6 +42,20 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ResourceIsRelated.class)
     public ApiError handleResourceIsRelated(ResourceIsRelated e)
     {
-        return new ApiError(e.getMessage(), HttpStatus.BAD_GATEWAY.value());
+        return new ApiError(e.getMessage(), HttpStatus.BAD_REQUEST.value());
+    }
+
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    @ExceptionHandler(InvalidPaginationInput.class)
+    public ApiError handeInvalidPagination(InvalidPaginationInput e)
+    {
+        return new ApiError(e.getMessage(), HttpStatus.BAD_REQUEST.value());
+    }
+
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    @ExceptionHandler(InvalidMovieYear.class)
+    public ApiError handleInvalidMovieYear(InvalidMovieYear e)
+    {
+        return new ApiError(e.getMessage(), HttpStatus.BAD_REQUEST.value());
     }
 }

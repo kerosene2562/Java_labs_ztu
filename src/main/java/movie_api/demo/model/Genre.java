@@ -1,5 +1,6 @@
 package movie_api.demo.model;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
@@ -15,7 +16,7 @@ public class Genre {
     private String name;
     @ManyToMany(mappedBy = "genres")
     @JsonIgnoreProperties("genres")
-    private List<Movie> movies;
+    private List<Movie> movies = new ArrayList<>();
 
     public Genre() { }
 
@@ -50,14 +51,26 @@ public class Genre {
     }
     public void addMovie(Movie movie)
     {
-        this.movies.add(movie);
-        movie.addGenre(this);
+        if(movie == null)
+            return;
+        if(!this.movies.contains(movie))
+        {
+            this.movies.add(movie);
+            if(!movie.getGenres().contains(this))
+                movie.addGenre(this);
+        }
     }
     public void addMovies(List<Movie> movies)
     {
         for (Movie movie : movies) {
-            this.movies.add(movie);
-            movie.addGenre(this);
+            if(movie == null)
+                continue;
+            if(!this.movies.contains(movie))
+            {
+                this.movies.add(movie);
+                if(!movie.getGenres().contains(this))
+                    movie.addGenre(this);
+            }
         }
     }
     public void removeMovie(Movie movie)

@@ -1,7 +1,6 @@
 package movie_api.demo.controller;
 
-import java.util.List;
-
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -38,21 +37,21 @@ public class ActorController {
     }
 
     @GetMapping("/actor")
-    public List<Actor> getAllActors()
+    public Page<Actor> getAllActors(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size)
     {
-        return actorService.getAll();
+        return actorService.getAll(page, size);
     }
 
     @GetMapping("/actor/search")
-    public List<Actor> getActorsByName(@RequestParam String name)
+    public Page<Actor> getActorsByName(@RequestParam String name, @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size)
     {
-        return actorService.findByName(name);
+        return actorService.findByName(name, page, size);
     }
 
     @GetMapping("/actor/{id}/movies")
-    public List<Movie> getActorMovies(@PathVariable Long id)
+    public Page<Movie> getActorMovies(@PathVariable Long id, @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size)
     {   
-        return actorService.getMoviesOfActor(id);
+        return actorService.getMoviesOfActor(id, page, size);
     }
 
     @PostMapping("/actor")

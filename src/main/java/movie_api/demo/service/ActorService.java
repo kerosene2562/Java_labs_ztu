@@ -5,9 +5,13 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
 import movie_api.demo.dto.PatchActor;
 import movie_api.demo.exception.ActorBirthDateIsIncorrect;
+import movie_api.demo.exception.InvalidPaginationInput;
 import movie_api.demo.exception.ResourceIsRelated;
 import movie_api.demo.exception.ResourceNotFoundException;
 import movie_api.demo.model.Actor;
@@ -33,28 +37,36 @@ public class ActorService {
         return actorRepository.findById(id);
     }
 
-    public List<Actor> getAll()
+    public Page<Actor> getAll(int page, int size)
     {
-        List<Actor> actors = actorRepository.findAll();
+        if(page < 0 || size > 100 || size < 1)
+            throw new InvalidPaginationInput("параметри пагінації виходять за дозволені межі (додатня сторінка та не більше 100 ентіті)");
+        Pageable pageable = PageRequest.of(page, size);
+        Page<Actor> actors = actorRepository.findAll(pageable);
         if(actors.isEmpty())
             throw new ResourceNotFoundException("Акторів не знайдено!");
         return actors;
     }
 
-    public List<Actor> findByName(String name)
+    public Page<Actor> findByName(String name, int page, int size)
     {
-        List<Actor> actors = actorRepository.findByNameContaining(name);
+        if(page < 0 || size > 100 || size < 1)
+            throw new InvalidPaginationInput("параметри пагінації виходять за дозволені межі (додатня сторінка та не більше 100 ентіті)");
+        Pageable pageable = PageRequest.of(page, size);
+        Page<Actor> actors = actorRepository.findByNameContainingIgnoreCase(name, pageable);
         if(actors.isEmpty())
             throw new ResourceNotFoundException("Акторів з даним імʼям не знайдено!");
         return actors;
     }
 
-    public List<Movie> getMoviesOfActor(Long id)
+    public Page<Movie> getMoviesOfActor(Long id, int page, int size)
     {
         if(id == null)
             throw new ResourceNotFoundException("Айді не вказано");
-        Actor actor = actorRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Актора не знайдено"));
-        List<Movie> movies = actor.getMovies();
+        if(page < 0 || size > 100 || size < 1)
+            throw new InvalidPaginationInput("параметри пагінації виходять за дозволені межі (додатня сторінка та не більше 100 ентіті)");
+        Pageable pageable = PageRequest.of(page, size);
+        Page<Movie> movies = movieRepository.findByActorsId(id, pageable);
         if(movies.isEmpty())
             throw new ResourceNotFoundException("Фільмів даного актора не знайдено");
         return movies;
@@ -73,9 +85,7 @@ public class ActorService {
     {
         if(id == null)
             throw new ResourceNotFoundException("Айді не вказано");
-        Actor actor = actorRepository.findById(id).orElseThrow();
-        if(actor == null)
-            throw new ResourceNotFoundException("Актора не знайдено");
+        Actor actor = actorRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Актора не знайдено"));
         if(patch.name != null)
             actor.setName(patch.name);
         if(patch.birthDate != null)
@@ -87,9 +97,7 @@ public class ActorService {
     {
         if(id == null)
             throw new ResourceNotFoundException("Айді не вказано");
-        Actor actor = actorRepository.findById(id).get();
-        if(actor == null)
-            throw new ResourceNotFoundException("Актора не знайдено");
+        Actor actor = actorRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Актора не знайдено"));
         if(force)
         {
             List<Movie> movies = movieRepository.findByActorsId(id);

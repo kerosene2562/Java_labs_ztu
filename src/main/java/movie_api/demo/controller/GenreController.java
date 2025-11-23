@@ -1,7 +1,6 @@
 package movie_api.demo.controller;
 
-import java.util.List;
-
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -14,6 +13,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import jakarta.validation.Valid;
+import movie_api.demo.dto.CreateGenreDto;
 import movie_api.demo.dto.PatchGenre;
 import movie_api.demo.exception.ResourceNotFoundException;
 import movie_api.demo.model.Genre;
@@ -31,24 +32,24 @@ public class GenreController {
     }
 
     @GetMapping("/genre")
-    public List<Genre> all()
+    public Page<Genre> all(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size)
     {
-        return genreService.getAll();
+        return genreService.getAll(page, size);
     }
     @GetMapping("/genre/{id}")
     public Genre get(@PathVariable Long id)
     {
         return genreService.getGenreById(id).orElseThrow(() -> new ResourceNotFoundException("Жанр не знайдено"));
     }
-    @GetMapping("/{id}/movies")
-    public List<Movie> getMovies(@PathVariable Long id)
+    @GetMapping("/genre/{id}/movies")
+    public Page<Movie> getMovies(@PathVariable Long id, @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "10") int size)
     {
-        return genreService.getMoviesOfGenre(id);
+        return genreService.getMoviesOfGenre(id, page, size);
     }
 
     @PostMapping("/genre")
     @ResponseStatus(HttpStatus.CREATED)
-    public Genre add(@RequestBody Genre genre)
+    public Genre add(@Valid @RequestBody CreateGenreDto genre)
     {
         return genreService.addGenre(genre);
     }

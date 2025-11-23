@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Movies</title>
+    <style>
+        table { width: 80%; margin: auto; border-collapse: collapse; }
+        th, td { padding: 10px; border: 1px solid #ccc; text-align: left; }
+        th { background-color: #f2f2f2; }
+        .pagination { text-align: center; margin-top: 20px; }
+        .pagination a { margin: 0 5px; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <h1 style="text-align:center;">Movies List</h1>
+    <table>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Release Year</th>
+            <th>Duration</th>
+        </tr>
+        <tr th:each="movie : ${movies}">
+            <td th:text="${movie.id}">1</td>
+            <td th:text="${movie.name}">Movie Name</td>
+            <td th:text="${movie.releaseYear}">2000</td>
+            <td th:text="${movie.duration}">02:00</td>
+        </tr>
+    </table>
+</body>
+</html>

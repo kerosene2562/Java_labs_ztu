@@ -5,7 +5,13 @@ import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+
+import movie_api.demo.dto.CreateGenreDto;
 import movie_api.demo.dto.PatchGenre;
+import movie_api.demo.exception.InvalidPaginationInput;
 import movie_api.demo.exception.ResourceIsRelated;
 import movie_api.demo.exception.ResourceNotFoundException;
 import movie_api.demo.model.Genre;
@@ -24,12 +30,15 @@ public class GenreService {
         this.movieRepository = movieRepository;
     }
 
-    public List<Genre> getAll()
+    public Page<Genre> getAll(int page, int size)
     {
-        List<Genre> genres = genreRepository.findAll();
+        if(page < 0 || size > 100 || size < 1)
+            throw new InvalidPaginationInput("параметри пагінації виходять за дозволені межі (додатня сторінка та не більше 100 ентіті)");
+        Pageable pageable = PageRequest.of(page, size);
+        Page<Genre> genres = genreRepository.findAll(pageable);
         if(genres.isEmpty())
             throw new ResourceNotFoundException("Жанрів не знайдено");
-        return genreRepository.findAll();
+        return genres;
     }
 
     public Optional<Genre> getGenreById(Long id)
@@ -39,35 +48,34 @@ public class GenreService {
         return genreRepository.findById(id);
     }
 
-    public List<Movie> getMoviesOfGenre(Long id)
+    public Page<Movie> getMoviesOfGenre(Long id, int page, int size)
     {
         if(id == null)
             throw new ResourceNotFoundException("Не вказано айді");
-        Optional<Genre> genre = genreRepository.findById(id);
-        if(genre.isEmpty())
-            throw new ResourceNotFoundException("Жанр не знайдено");
-        if(genre.get().getMovies().isEmpty())
-            throw new ResourceNotFoundException("У цього жанру немає фільмів");
-        return genre.get().getMovies();
+        if(page < 0 || size > 100 || size < 1)
+            throw new InvalidPaginationInput("параметри пагінації виходять за дозволені межі (додатня сторінка та не більше 100 ентіті)");
+        Pageable pageable = PageRequest.of(page, size);
+        return movieRepository.findByGenresId(id, pageable);
     }
 
-    public Genre addGenre(Genre genre)
+    public Genre addGenre(CreateGenreDto genreDto)
     {
-        if(genre == null)
-            throw new ResourceNotFoundException("Айді не вказано");
-        Genre savedGenre = genreRepository.save(genre);
-        List<Long> ids = genre.getMovies()
-                            .stream()
-                            .map(Movie::getId)
-                            .toList();
-        if(ids == null)
-            throw new ResourceNotFoundException("У цього жанру немає фільмів");
-        List<Movie> movies = movieRepository.findAllById(ids);
-        for (Movie movie : movies) {
-            movie.addGenre(savedGenre);
+        if(genreDto == null)
+            throw new ResourceNotFoundException("При створення жанру виникла помилка");
+        Genre genre = new Genre();
+        if(genreDto.getName() == null)
+            throw new ResourceNotFoundException("імʼя не вказано");
+        genre.setName(genreDto.getName());
+        if(genreDto.getMoviesIds() != null)
+        {
+            for (Long id : genreDto.getMoviesIds()) {
+                if(id == null)
+                    continue;
+                Movie movie = movieRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Фільму за заданим айді (" + id + ") не знайдено"));
+                genre.addMovie(movie);
+            }
         }
-        movieRepository.saveAll(movies);
-        return savedGenre;
+        return genreRepository.save(genre);
     }
 
     public void deleteGenre(Long id, Boolean force)
