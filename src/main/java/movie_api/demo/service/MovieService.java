@@ -1,6 +1,7 @@
 package movie_api.demo.service;
 
 import java.util.List;
+import java.time.LocalTime;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -10,6 +11,7 @@ import org.springframework.stereotype.Service;
 import movie_api.demo.dto.ActorShortDto;
 import movie_api.demo.dto.CreateMovieDto;
 import movie_api.demo.dto.MovieShortDto;
+import movie_api.demo.dto.MovieEditForm;
 import movie_api.demo.dto.PatchMovie;
 import movie_api.demo.exception.InvalidMovieYear;
 import movie_api.demo.exception.InvalidPaginationInput;
@@ -49,6 +51,32 @@ public class MovieService
         if(id == null)
             throw new ResourceNotFoundException("айді не вказано");
         return this.movieRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("фільм не знайдено"));
+    }
+
+    public Movie updateFromForm(MovieEditForm form) {
+        if (form == null || form.getId() == null) {
+            throw new IllegalArgumentException("Movie id cannot be null");
+        }
+
+        Movie movie = movieRepository.findById(form.getId())
+                .orElseThrow(() -> new ResourceNotFoundException("фільм не знайдено"));
+
+        if (form.getName() != null) {
+            movie.setName(form.getName());
+        }
+        if (form.getReleaseYear() != null) {
+            movie.setReleaseYear(form.getReleaseYear());
+        }
+        if (form.getDuration() != null && !form.getDuration().isBlank()) {
+            String d = form.getDuration().trim();
+            LocalTime parsed = d.length() == 5 ? LocalTime.parse(d + ":00") : LocalTime.parse(d);
+            movie.setDuration(parsed);
+        }
+        return movieRepository.save(movie);
+    }
+
+    public void deleteById(Long id) {
+        delete(id, false);
     }
 
     public Page<Movie> getMoviesByYear(Integer year, int page, int size)
@@ -152,7 +180,7 @@ public class MovieService
             List<Genre> removeGenres = genreRepository.findAllById(patchMovie.getRemoveGenres());
             movie.removeGenres(removeGenres);
         }
-        return movie;
+        return movieRepository.save(movie);
     }
 
     public void delete(Long id, Boolean force)

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Edit Movie</title>
+    <style>
+        .container { width: 520px; margin: 40px auto; font-family: Arial, sans-serif; }
+        label { display:block; margin-top: 12px; }
+        input { width: 100%; padding: 8px; box-sizing: border-box; }
+        .row { margin-top: 18px; display: flex; gap: 10px; }
+        .row button, .row a { padding: 10px 14px; text-decoration: none; }
+        .row a { display: inline-block; border: 1px solid #ccc; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Edit Movie</h1>
+
+        <form th:action="@{/movies/edit}" th:object="${movie}" method="post">
+            <input type="hidden" th:field="*{id}" />
+
+            <label for="name">Name</label>
+            <input id="name" type="text" th:field="*{name}" required />
+
+            <label for="releaseYear">Release year</label>
+            <input id="releaseYear" type="number" th:field="*{releaseYear}" min="1888" required />
+
+            <label for="duration">Duration (HH:mm or HH:mm:ss)</label>
+            <input id="duration" type="text" th:field="*{duration}" placeholder="02:00" />
+
+            <div class="row">
+                <button type="submit">Save</button>
+                <a th:href="@{/movies}">Cancel</a>
+            </div>
+        </form>
+    </div>
+</body>
+</html>

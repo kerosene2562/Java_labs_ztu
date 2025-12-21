@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Error</title>
+    <style>
+        .container { width: 720px; margin: 60px auto; font-family: Arial, sans-serif; }
+        .box { border: 1px solid #f3c1c1; background: #fff5f5; padding: 18px; }
+        a { display: inline-block; margin-top: 16px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Something went wrong</h1>
+        <div class="box">
+            <p th:text="${errorMessage}">Error message</p>
+        </div>
+        <a th:href="@{/movies}">Back to movies</a>
+    </div>
+</body>
+</html>
